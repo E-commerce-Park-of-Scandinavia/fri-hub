@@ -1,11 +1,15 @@
 import LoginForm from "./login-form";
 import { Notice } from "@/components/ui";
+import { googleLoginEnabled } from "@/lib/url";
 
 const ERRORS: Record<string, string> = {
   "no-participant":
-    "That email has a login but no participant record yet. Ask Sylvia to add you, then try again.",
+    "That address is not on the participant list. If you have more than one Google account, check you used the one you were invited with.",
   "link-expired":
     "That sign-in link has expired or was already used. Request a new one below.",
+  "google-cancelled": "Google sign-in was cancelled. Nothing has changed.",
+  "google-unavailable":
+    "Google sign-in is not available right now. Use the email link below instead.",
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -36,7 +40,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
       ) : null}
 
-      <LoginForm next={next} />
+      <LoginForm next={next} withGoogle={googleLoginEnabled()} />
 
       <p className="text-muted mt-8 text-xs">
         The hub is invite-only — there is no sign-up. If your address is not

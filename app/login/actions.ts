@@ -1,8 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { siteUrl } from "@/lib/url";
+import { googleLoginEnabled, siteUrl } from "@/lib/url";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string };
 
@@ -54,4 +55,32 @@ export async function sendMagicLink(
   }
 
   return { status: "sent" };
+}
+
+/**
+ * Google sign-in. A second door, not a replacement: two people on the
+ * participant list are on Microsoft addresses and several more are on their
+ * own domains, so the magic link has to stay.
+ *
+ * Supabase has no shouldCreateUser for OAuth, so an uninvited Google account
+ * can reach the callback. /auth/confirm is what turns it away — there is no
+ * participant row for it, and nothing in the hub is readable without one.
+ */
+export async function startGoogleSignIn(formData: FormData) {
+  if (!googleLoginEnabled()) redirect("/login?error=google-unavailable");
+
+  const next = String(formData.get("next") ?? "/");
+  const supabase = await createClient();
+  const origin = siteUrl((await headers()).get("origin"));
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  // redirect() throws, so both of these sit outside any try block.
+  if (error || !data?.url) redirect("/login?error=google-unavailable");
+  redirect(data.url);
 }

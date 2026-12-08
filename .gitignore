@@ -42,3 +42,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# ...except the template SETUP.md tells a new colleague to copy. Placeholders
+# only, never a real key. Must stay below every .env* rule above: last match wins.
+!.env.example

@@ -38,3 +38,16 @@ export function siteUrl(requestOrigin?: string | null): string {
 
   return "http://localhost:3000";
 }
+
+/**
+ * Google sign-in is off until NEXT_PUBLIC_GOOGLE_LOGIN says otherwise.
+ *
+ * Supabase answers an unconfigured provider with raw JSON rather than
+ * redirecting back here, so a button shown before the Google Cloud side is
+ * finished is a dead end a participant cannot read their way out of. The
+ * flag means the setup can be done in either order, safely.
+ */
+export function googleLoginEnabled(): boolean {
+  const value = process.env.NEXT_PUBLIC_GOOGLE_LOGIN?.trim().toLowerCase();
+  return value === "1" || value === "true" || value === "yes";
+}

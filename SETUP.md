@@ -66,7 +66,7 @@ In Supabase: **Project Settings → API**. Copy:
 Locally, copy `.env.example` to `.env.local` and fill those in. `.env.local` is
 git-ignored and must never be committed.
 
-In Vercel, add all four variables under **Settings → Environment Variables**:
+In Vercel, add these under **Settings → Environment Variables**:
 
 | Variable | Value |
 |---|---|
@@ -74,6 +74,7 @@ In Vercel, add all four variables under **Settings → Environment Variables**:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from Supabase |
 | `NEXT_PUBLIC_SITE_URL` | your real domain, e.g. `https://hub.ecommercepark.se` — no trailing slash |
 | `SUPABASE_SERVICE_ROLE_KEY` | from Supabase — **never** rename this with a `NEXT_PUBLIC_` prefix |
+| `NEXT_PUBLIC_GOOGLE_LOGIN` | `true` once Google sign-in is set up (section 4a). Leave unset until then |
 
 The service_role key bypasses all security rules. It is used in exactly one place
 (`lib/supabase/admin.ts`, for sending invite emails) and never reaches the browser.
@@ -126,6 +127,57 @@ In Supabase: **Authentication → URL Configuration**
 In **Authentication → Providers → Email**: turn **Confirm email** on, and leave
 **Enable email signups** as is — the app passes `shouldCreateUser: false`, so an
 address that has not been invited cannot create an account regardless.
+
+---
+
+## 4a. Google sign-in (optional)
+
+A second way in, not a replacement. Two people on the participant list are on
+Microsoft addresses and a dozen more are on their own domains, which may or may
+not be Google — the email link has to stay for them.
+
+**In Google Cloud Console** (console.cloud.google.com), signed in as
+`info@ecommercepark.se`:
+
+1. Create a project, e.g. *FRI Hub*.
+2. **APIs & Services → OAuth consent screen**. Choose **External**. App name
+   *Future Retail Incubator Hub*, support email `info@ecommercepark.se`, and the
+   same as the developer contact. Scopes: leave the defaults — `email` and
+   `profile` only. These are **not** sensitive scopes, so Google does not
+   require app verification.
+3. **Publish** the app. Left in Testing, only addresses you list by hand can
+   sign in.
+4. **Credentials → Create credentials → OAuth client ID → Web application**.
+   Under *Authorized redirect URIs* add exactly:
+
+   ```
+   https://<your-project-ref>.supabase.co/auth/v1/callback
+   ```
+
+   The project ref is the first part of your Supabase URL. One URI is enough —
+   Google redirects to Supabase, and Supabase redirects back to whichever site
+   started it, so localhost and production both work from this one entry.
+5. Copy the **Client ID** and **Client secret**.
+
+**In Supabase**: **Authentication → Providers → Google**. Enable it, paste both
+values, save.
+
+**In Vercel**: set `NEXT_PUBLIC_GOOGLE_LOGIN=true` and redeploy. The button
+stays hidden until this is set, because Supabase answers an unconfigured
+provider with raw JSON rather than a readable error.
+
+### What stops an uninvited Google account
+
+`signInWithOAuth` has no `shouldCreateUser`, so Supabase will mint an auth user
+for any Google account that reaches it. That is fine: being signed in is not
+membership here. `app/auth/confirm/route.ts` looks for a `participants` row and,
+finding none, signs the account straight back out and says so. Nothing in the
+hub is readable without that row.
+
+**People are matched on email address**, lower-cased. If someone was invited as
+`info@theircompany.se` but signs in with a personal Gmail, they will be turned
+away — correctly, but confusingly. Either add the address they actually use, or
+tell them which one to pick.
 
 ### ⚠️ Email sending — the one thing that will bite you
 
