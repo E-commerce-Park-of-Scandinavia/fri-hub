@@ -54,7 +54,9 @@ const SHEET = {
   "High and Low": ["x sick", "1", "1", "x sick", "", "1", "1"],
   "Elisabet Prag": ["1", "1", "1", "1", "", "1", "1"],
   "ABV Games": ["1 left early", "1", "1", "1", "x Amsterdam", "1", "1"],
-  "Pokexclusive": ["x sick", "1", "1", "1", "x", "x", "1"],
+  // The sheet had a bare x for 3 and 17 Nov; Sylvia supplied both reasons
+  // afterwards, so neither is an unexplained absence.
+  "Pokexclusive": ["x sick", "1", "1", "1", "x conference", "x preparation of the incubator", "1"],
   "Holisté": ["1", "x holiday", "1", "1", "x company", "1", "1"],
   "DTK Greenhouse": ["1 left early", "x car problem", "1", "1", "", "1", "1"],
   "Kristallthornet": ["1", "1", "1", "x at trade fair", "1", "1", "1"],
