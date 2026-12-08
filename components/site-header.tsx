@@ -76,7 +76,7 @@ export function SiteHeader({
             className="h-7 w-auto sm:h-8"
           />
           <span className="border-line hidden border-l pl-2.5 text-base font-extrabold sm:inline">
-            FRI Hub
+            Future Retail Incubator
           </span>
           {eyebrow ? (
             <span className="bg-accent-soft text-accent px-1.5 py-0.5 text-[10px] font-bold tracking-widest uppercase">

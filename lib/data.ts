@@ -205,3 +205,28 @@ export async function getBenefits(): Promise<Benefit[]> {
 export function isExpired(benefit: Benefit) {
   return benefit.valid_until !== null && benefit.valid_until < todayIso();
 }
+
+/** This participant's KPI months, oldest first. RLS limits it to their own. */
+export async function getMyKpiEntries() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("kpi_entries")
+    .select("*")
+    .order("period", { ascending: true });
+  return data ?? [];
+}
+
+/**
+ * Knowledge Hub items added in the last three weeks. Used for the nudge on the
+ * home page — "new" is time-based rather than per-person read tracking, which
+ * would mean storing a last-seen timestamp for everyone to answer a question
+ * nobody is really asking.
+ */
+export function recentlyAdded(items: KnowledgeHubItem[], days = 21) {
+  const cutoff = Date.now() - days * 86_400_000;
+  return items.filter((i) => new Date(i.created_at).getTime() >= cutoff);
+}
+
+export function countRecentlyAdded(items: KnowledgeHubItem[], days = 21) {
+  return recentlyAdded(items, days).length;
+}

@@ -111,6 +111,7 @@ export type KnowledgeHubItem = {
   title: string;
   drive_url: string;
   item_date: string | null;
+  created_at: string;
 };
 
 export type FocusCircleCheckin = {

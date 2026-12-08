@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           height={60}
           className="mb-6 h-12 w-auto"
         />
-        <h1 className="text-4xl">FRI Hub</h1>
+        <h1 className="text-3xl sm:text-4xl">Future Retail Incubator Hub</h1>
         <p className="text-muted mt-2 text-base">
           What&apos;s next, who&apos;s in your group, and where the material lives.
         </p>

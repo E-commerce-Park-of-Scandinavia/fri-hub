@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FRI Hub",
+  title: "Future Retail Incubator Hub",
   description:
     "Participant hub for the Future Retail Incubator at E-commerce Park of Scandinavia.",
   // iOS ignores the manifest for these, so they are set explicitly.

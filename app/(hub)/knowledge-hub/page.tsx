@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Badge, EmptyState, PageHeader } from "@/components/ui";
-import { getKnowledgeHubItems, requireParticipant } from "@/lib/data";
+import { Badge, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
+import { getKnowledgeHubItems, recentlyAdded, requireParticipant } from "@/lib/data";
 import { formatSessionDate } from "@/lib/format";
 import {
   KNOWLEDGE_CATEGORY_LABELS,
@@ -23,12 +23,35 @@ export default async function KnowledgeHubPage({
   const all = await getKnowledgeHubItems();
   const items = active ? all.filter((i) => i.category === active) : all;
 
+  // Added in the last three weeks — the "what's new" the home page points at.
+  const recent = recentlyAdded(all).slice(0, 5);
+
   return (
     <>
       <PageHeader
         title="Knowledge Hub"
         lead="Slides, briefs and summaries. Everything opens in Google Drive."
       />
+
+      {recent.length > 0 && active === null ? (
+        <section className="border-accent/30 bg-accent-soft mb-8 border p-4">
+          <SectionTitle>Recently added</SectionTitle>
+          <ul className="space-y-1">
+            {recent.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.drive_url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-accent text-sm font-semibold underline"
+                >
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <nav className="mb-6 flex flex-wrap gap-2">
         <FilterLink label="All" href="/knowledge-hub" active={active === null} />

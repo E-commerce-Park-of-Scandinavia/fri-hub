@@ -9,7 +9,7 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "FRI Hub — Future Retail Incubator",
+    name: "Future Retail Incubator Hub",
     short_name: "FRI Hub",
     description:
       "What's next, who's in your group, and where the material lives. For participants of the Future Retail Incubator.",
