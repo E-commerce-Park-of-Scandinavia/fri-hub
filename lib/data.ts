@@ -9,6 +9,7 @@ import type {
   Participant,
   Program,
   Session,
+  SessionAttendance,
 } from "@/lib/types";
 
 /** How long after a session its Focus Circle check-in stays open. */
@@ -274,4 +275,21 @@ export async function getCohortNames(): Promise<Map<string, string>> {
       c.name,
     ]),
   );
+}
+
+/**
+ * The caller's own attendance rows. RLS allows nothing else — a participant
+ * can never read a peer's attendance, which is why the summary is safe to
+ * show on a page they share.
+ */
+export async function getMyAttendance(): Promise<SessionAttendance[]> {
+  const supabase = await createClient();
+  const participant = await getCurrentParticipant();
+  if (!participant) return [];
+
+  const { data } = await supabase
+    .from("session_attendance")
+    .select("*")
+    .eq("participant_id", participant.id);
+  return (data as SessionAttendance[] | null) ?? [];
 }

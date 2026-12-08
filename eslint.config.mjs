@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // One-off import scripts, run by hand with node — not part of the app.
+    "supabase/backfill/**",
   ]),
 ]);
 

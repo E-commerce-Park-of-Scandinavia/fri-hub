@@ -203,3 +203,14 @@ export type Benefit = {
   valid_until: string | null;
   is_published: boolean;
 };
+
+export type AttendanceState = "present" | "excused" | "missed";
+
+export type SessionAttendance = {
+  session_id: string;
+  participant_id: string;
+  state: AttendanceState;
+  note: string | null;
+  recorded_at: string;
+  recorded_by: string | null;
+};

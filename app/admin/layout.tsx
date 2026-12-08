@@ -5,6 +5,7 @@ import type { NavItem } from "@/components/site-header";
 const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/participants", label: "Participants" },
   { href: "/admin/sessions", label: "Sessions" },
+  { href: "/admin/attendance", label: "Attendance" },
   { href: "/admin/knowledge-hub", label: "Knowledge Hub" },
   { href: "/admin/benefits", label: "Benefits" },
   { href: "/admin/community", label: "Community" },
