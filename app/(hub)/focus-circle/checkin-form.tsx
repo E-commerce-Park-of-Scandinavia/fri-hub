@@ -32,16 +32,25 @@ export default function CheckinForm({
 }: {
   sessionId: string;
   existing: FocusCircleCheckin | null;
-  previous: { goal: string; roundDate: string } | null;
+  previous: { goal: string; roundDate: string; roundsAgo: number } | null;
 }) {
   const [state, formAction] = useActionState<CheckinState, FormData>(saveCheckin, {
     status: "idle",
   });
 
+  // They were away for a round or more, so the goal on screen is older than
+  // a fortnight. Still worth asking about, but not worth blocking the whole
+  // check-in over: being ill should not lock anyone out.
+  const missedRounds = (previous?.roundsAgo ?? 1) > 1;
+
   return (
     <form action={formAction} className="space-y-6">
       <input type="hidden" name="session_id" value={sessionId} />
-      <input type="hidden" name="has_previous" value={previous ? "yes" : "no"} />
+      <input
+        type="hidden"
+        name="has_previous"
+        value={previous && !missedRounds ? "yes" : "no"}
+      />
 
       {/* Answer for the last commitment before making a new one. */}
       {previous ? (
@@ -57,6 +66,12 @@ export default function CheckinForm({
           <fieldset className="mt-4">
             <legend className="mb-2 block text-sm font-semibold">
               How did it go?
+              {missedRounds ? (
+                <span className="text-muted font-normal">
+                  {" "}
+                  &mdash; optional, it has been a while
+                </span>
+              ) : null}
             </legend>
             <div className="flex flex-wrap gap-2">
               {OUTCOMES.map((outcome) => (
@@ -69,7 +84,7 @@ export default function CheckinForm({
                     name="previous_outcome"
                     value={outcome}
                     defaultChecked={existing?.previous_outcome === outcome}
-                    required
+                    required={!missedRounds}
                   />
                   {GOAL_OUTCOME_LABELS[outcome]}
                 </label>

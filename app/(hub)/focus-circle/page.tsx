@@ -135,6 +135,7 @@ export default async function FocusCirclePage({
                   ? {
                       goal: previous.checkin.committed_goal ?? "",
                       roundDate: previous.round.date,
+                      roundsAgo: previous.roundsAgo,
                     }
                   : null
               }

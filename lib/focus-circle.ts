@@ -54,7 +54,12 @@ export async function getCohortCheckins(): Promise<FocusCircleCheckin[]> {
  */
 export async function getPreviousCheckin(
   currentSessionId: string,
-): Promise<{ checkin: FocusCircleCheckin; round: Session } | null> {
+): Promise<{
+  checkin: FocusCircleCheckin;
+  round: Session;
+  /** 1 = the round immediately before this one; more means rounds were missed. */
+  roundsAgo: number;
+} | null> {
   const participant = await requireParticipant();
   const sessions = await getMySessions();
   const rounds = focusCircleRounds(sessions);
@@ -70,10 +75,14 @@ export async function getPreviousCheckin(
 
   const mine = (data as FocusCircleCheckin[] | null) ?? [];
 
-  // rounds is newest first, so later entries are earlier rounds.
-  for (const round of rounds.slice(currentIndex + 1)) {
+  // rounds is newest first, so later entries are earlier rounds. roundsAgo
+  // counts how far back we had to look: more than 1 means they were away for
+  // a round or more, and the form stops insisting on a goal check.
+  const earlier = rounds.slice(currentIndex + 1);
+  for (let i = 0; i < earlier.length; i += 1) {
+    const round = earlier[i];
     const found = mine.find((c) => c.session_id === round.id);
-    if (found?.committed_goal) return { checkin: found, round };
+    if (found?.committed_goal) return { checkin: found, round, roundsAgo: i + 1 };
   }
   return null;
 }
