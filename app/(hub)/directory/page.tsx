@@ -28,11 +28,13 @@ export default async function DirectoryPage() {
       <PageHeader
         title="Directory"
         lead={
-          myCohorts.length === 0
-            ? "You are not assigned to a cohort yet, so there is nobody to show."
-            : `${visible.length} ${visible.length === 1 ? "person" : "people"} across ${myCohorts
-                .map((c) => c.name)
-                .join(" and ")}. Click a name to read their profile.`
+          me.role === "admin"
+            ? `${visible.length} people across every cohort. Click a name to read their profile.`
+            : myCohorts.length === 0
+              ? "You are not assigned to a cohort yet, so there is nobody to show."
+              : `${visible.length} ${visible.length === 1 ? "person" : "people"} across ${myCohorts
+                  .map((c) => c.name)
+                  .join(" and ")}. Click a name to read their profile.`
         }
       />
 

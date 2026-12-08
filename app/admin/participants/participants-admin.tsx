@@ -212,11 +212,18 @@ function EditRow({
         </form>
 
         <div className="border-line border-t pt-4">
-          <CohortMemberships
-            person={person}
-            cohorts={cohorts}
-            memberships={memberships}
-          />
+          {person.role === "admin" ? (
+            <p className="text-muted text-sm">
+              Admins see every cohort, including ones created later. There is
+              nothing to assign.
+            </p>
+          ) : (
+            <CohortMemberships
+              person={person}
+              cohorts={cohorts}
+              memberships={memberships}
+            />
+          )}
         </div>
 
         <div className="border-line flex flex-wrap items-center gap-3 border-t pt-4">

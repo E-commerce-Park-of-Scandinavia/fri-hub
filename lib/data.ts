@@ -237,6 +237,18 @@ export function countRecentlyAdded(items: KnowledgeHubItem[], days = 21) {
  */
 export const getMyCohorts = cache(async (): Promise<Cohort[]> => {
   const supabase = await createClient();
+  const participant = await getCurrentParticipant();
+
+  // Staff are not members of cohorts — being an admin outranks membership, so
+  // a cohort created this morning is theirs without anyone ticking a box.
+  if (participant?.role === "admin") {
+    const { data } = await supabase
+      .from("cohorts")
+      .select("*")
+      .order("start_date", { ascending: false });
+    return (data as Cohort[] | null) ?? [];
+  }
+
   const { data: memberships } = await supabase
     .from("cohort_members")
     .select("cohort_id");

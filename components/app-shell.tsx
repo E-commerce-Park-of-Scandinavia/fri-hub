@@ -19,7 +19,7 @@ export function AppShell({
     <>
       <SiteHeader
         name={participant.full_name}
-        cohortName={cohortName}
+        cohortName={participant.role === "admin" ? "All cohorts" : cohortName}
         isAdmin={participant.role === "admin"}
         items={items}
         eyebrow={eyebrow}
