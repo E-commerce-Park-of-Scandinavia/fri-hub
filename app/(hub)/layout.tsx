@@ -1,8 +1,10 @@
 import { AppShell } from "@/components/app-shell";
 import { getCohort, requireParticipant } from "@/lib/data";
-import type { NavItem } from "@/components/nav";
+import type { NavItem } from "@/components/site-header";
 
-const BASE_ITEMS: NavItem[] = [
+// "My profile", "Admin" and "Sign out" are not here on purpose — they live in
+// the account menu behind the person's name, which keeps this row to one line.
+const ITEMS: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/schedule", label: "Schedule" },
   { href: "/directory", label: "Directory" },
@@ -11,7 +13,6 @@ const BASE_ITEMS: NavItem[] = [
   { href: "/kpis", label: "My KPIs" },
   { href: "/benefits", label: "Benefits" },
   { href: "/community", label: "Community" },
-  { href: "/profile", label: "My profile" },
 ];
 
 export default async function HubLayout({ children }: LayoutProps<"/">) {
@@ -20,17 +21,8 @@ export default async function HubLayout({ children }: LayoutProps<"/">) {
     ? await getCohort(participant.home_cohort_id)
     : null;
 
-  const items =
-    participant.role === "admin"
-      ? [...BASE_ITEMS, { href: "/admin/participants", label: "Admin" }]
-      : BASE_ITEMS;
-
   return (
-    <AppShell
-      participant={participant}
-      cohortName={cohort?.name ?? null}
-      items={items}
-    >
+    <AppShell participant={participant} cohortName={cohort?.name ?? null} items={ITEMS}>
       {children}
     </AppShell>
   );

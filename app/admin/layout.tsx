@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { getCohort, requireAdmin } from "@/lib/data";
-import type { NavItem } from "@/components/nav";
+import type { NavItem } from "@/components/site-header";
 
 const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/participants", label: "Participants" },
@@ -8,11 +8,10 @@ const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/knowledge-hub", label: "Knowledge Hub" },
   { href: "/admin/benefits", label: "Benefits" },
   { href: "/admin/community", label: "Community" },
-  { href: "/admin/cohorts", label: "Cohorts" },
-  { href: "/admin/programs", label: "Programmes" },
   { href: "/admin/kpis", label: "KPIs" },
   { href: "/admin/checkins", label: "Check-ins" },
-  { href: "/", label: "← Participant view" },
+  { href: "/admin/cohorts", label: "Cohorts" },
+  { href: "/admin/programs", label: "Programmes" },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
