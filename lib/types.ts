@@ -114,13 +114,49 @@ export type KnowledgeHubItem = {
   created_at: string;
 };
 
+export type NeedTag =
+  | "intro"
+  | "feedback"
+  | "skill"
+  | "supplier"
+  | "customer"
+  | "tool"
+  | "decision"
+  | "other";
+
+export type NeedState = "open" | "resolved";
+export type GoalOutcome = "hit" | "partly" | "missed";
+
+export const NEED_TAG_LABELS: Record<NeedTag, string> = {
+  intro: "An introduction",
+  feedback: "Feedback",
+  skill: "A skill",
+  supplier: "A supplier",
+  customer: "A customer",
+  tool: "A tool",
+  decision: "Help deciding",
+  other: "Something else",
+};
+
+export const GOAL_OUTCOME_LABELS: Record<GoalOutcome, string> = {
+  hit: "Hit it",
+  partly: "Partly",
+  missed: "Missed",
+};
+
 export type FocusCircleCheckin = {
   id: string;
   participant_id: string;
   session_id: string;
   look_back_notes: string | null;
+  win: string | null;
   focus_next_two_weeks: string | null;
+  need: string | null;
+  need_tag: NeedTag | null;
+  need_state: NeedState;
   committed_goal: string | null;
+  previous_outcome: GoalOutcome | null;
+  previous_outcome_note: string | null;
   submitted_at: string;
 };
 

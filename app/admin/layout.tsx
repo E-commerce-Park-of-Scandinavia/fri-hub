@@ -8,6 +8,7 @@ const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/knowledge-hub", label: "Knowledge Hub" },
   { href: "/admin/benefits", label: "Benefits" },
   { href: "/admin/community", label: "Community" },
+  { href: "/admin/focus-circle", label: "Focus Circle" },
   { href: "/admin/kpis", label: "KPIs" },
   { href: "/admin/checkins", label: "Check-ins" },
   { href: "/admin/cohorts", label: "Cohorts" },
