@@ -9,6 +9,7 @@ import {
   updateParticipant,
   type AdminState,
 } from "./actions";
+import { setCohortMemberships } from "./cohort-actions";
 import {
   Badge,
   Button,
@@ -94,12 +95,58 @@ function AddForm({ cohorts }: { cohorts: Cohort[] }) {
   );
 }
 
-function EditRow({
+function CohortMemberships({
   person,
   cohorts,
+  memberships,
 }: {
   person: Participant;
   cohorts: Cohort[];
+  memberships: string[];
+}) {
+  const [state, action] = useActionState(setCohortMemberships, IDLE);
+
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="participant_id" value={person.id} />
+      <p className="text-sm font-medium">Cohorts they can see</p>
+      <p className="text-muted text-xs">
+        Their intake cohort is always included. Tick the other one as well while
+        two intakes share a room, so both groups appear in each other&apos;s
+        directory and Focus Circle.
+      </p>
+      <div className="flex flex-wrap gap-4">
+        {cohorts.map((cohort) => {
+          const isHome = cohort.id === person.home_cohort_id;
+          return (
+            <label key={cohort.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="cohort_ids"
+                value={cohort.id}
+                defaultChecked={isHome || memberships.includes(cohort.id)}
+                disabled={isHome}
+              />
+              {cohort.name}
+              {isHome ? <span className="text-muted text-xs">(intake)</span> : null}
+            </label>
+          );
+        })}
+      </div>
+      <Result state={state} />
+      <Pending label="Save cohorts" busy="Saving…" />
+    </form>
+  );
+}
+
+function EditRow({
+  person,
+  cohorts,
+  memberships,
+}: {
+  person: Participant;
+  cohorts: Cohort[];
+  memberships: string[];
 }) {
   const [editState, editAction] = useActionState(updateParticipant, IDLE);
   const [inviteState, inviteAction] = useActionState(sendInvite, IDLE);
@@ -164,6 +211,14 @@ function EditRow({
           <Pending label="Save changes" busy="Saving…" />
         </form>
 
+        <div className="border-line border-t pt-4">
+          <CohortMemberships
+            person={person}
+            cohorts={cohorts}
+            memberships={memberships}
+          />
+        </div>
+
         <div className="border-line flex flex-wrap items-center gap-3 border-t pt-4">
           <form action={inviteAction}>
             <input type="hidden" name="email" value={person.email} />
@@ -188,9 +243,11 @@ function EditRow({
 export default function ParticipantsAdmin({
   participants,
   cohorts,
+  cohortsByParticipant,
 }: {
   participants: Participant[];
   cohorts: Cohort[];
+  cohortsByParticipant: Record<string, string[]>;
 }) {
   return (
     <>
@@ -202,7 +259,12 @@ export default function ParticipantsAdmin({
           <p className="text-muted px-4 py-6 text-sm">Nobody added yet.</p>
         ) : (
           participants.map((person) => (
-            <EditRow key={person.id} person={person} cohorts={cohorts} />
+            <EditRow
+              key={person.id}
+              person={person}
+              cohorts={cohorts}
+              memberships={cohortsByParticipant[person.id] ?? []}
+            />
           ))
         )}
       </div>

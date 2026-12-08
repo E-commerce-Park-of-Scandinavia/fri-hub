@@ -230,3 +230,36 @@ export function recentlyAdded(items: KnowledgeHubItem[], days = 21) {
 export function countRecentlyAdded(items: KnowledgeHubItem[], days = 21) {
   return recentlyAdded(items, days).length;
 }
+
+/**
+ * Every cohort the signed-in participant belongs to — their intake plus any
+ * they have been added to because they share sessions with that group.
+ */
+export const getMyCohorts = cache(async (): Promise<Cohort[]> => {
+  const supabase = await createClient();
+  const { data: memberships } = await supabase
+    .from("cohort_members")
+    .select("cohort_id");
+
+  const ids = (memberships ?? []).map((m) => m.cohort_id as string);
+  if (ids.length === 0) return [];
+
+  const { data } = await supabase
+    .from("cohorts")
+    .select("*")
+    .in("id", ids)
+    .order("start_date", { ascending: false });
+  return (data as Cohort[] | null) ?? [];
+});
+
+/** Cohort id → name, for labelling who joined when. */
+export async function getCohortNames(): Promise<Map<string, string>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("cohorts").select("id, name");
+  return new Map(
+    ((data as { id: string; name: string }[] | null) ?? []).map((c) => [
+      c.id,
+      c.name,
+    ]),
+  );
+}

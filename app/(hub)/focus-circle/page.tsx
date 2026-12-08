@@ -1,10 +1,12 @@
 import Link from "next/link";
 import CheckinForm from "./checkin-form";
 import ResolveNeedButton from "./resolve-need-button";
-import { CheckinCard } from "@/components/checkin-card";
+import { CheckinRow } from "@/components/checkin-row";
 import { Badge, Card, EmptyState, Notice, PageHeader, SectionTitle } from "@/components/ui";
 import {
+  getCohortNames,
   getDirectory,
+  getMyCohorts,
   getMySessions,
   getOpenCheckinSession,
   requireParticipant,
@@ -31,12 +33,17 @@ export default async function FocusCirclePage({
   const params = await searchParams;
   const participant = await requireParticipant();
 
-  const [openSession, sessions, all, directory] = await Promise.all([
-    getOpenCheckinSession(),
-    getMySessions(),
-    getCohortCheckins(),
-    getDirectory(),
-  ]);
+  const [openSession, sessions, all, directory, myCohorts, cohortNames] =
+    await Promise.all([
+      getOpenCheckinSession(),
+      getMySessions(),
+      getCohortCheckins(),
+      getDirectory(),
+      getMyCohorts(),
+      getCohortNames(),
+    ]);
+  // Only worth labelling who joined when while two intakes overlap.
+  const showIntake = myCohorts.length > 1;
 
   const rounds = focusCircleRounds(sessions);
   const roundsById = new Map(rounds.map((r) => [r.id, r]));
@@ -202,24 +209,32 @@ export default async function FocusCirclePage({
             {group.length === 0 ? (
               <EmptyState>Nothing matches that filter for this round.</EmptyState>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {group.map((checkin) => (
-                  <CheckinCard
-                    key={checkin.id}
-                    checkin={checkin}
-                    person={peopleById.get(checkin.participant_id)}
-                    needState={needLiveState(checkin, selectedRound ?? undefined)}
-                    footer={
-                      checkin.participant_id === participant.id && checkin.need ? (
-                        <ResolveNeedButton
-                          id={checkin.id}
-                          resolved={checkin.need_state === "resolved"}
-                        />
-                      ) : null
-                    }
-                  />
-                ))}
-              </div>
+              <ul className="border-line bg-surface border">
+                {group.map((checkin) => {
+                  const person = peopleById.get(checkin.participant_id);
+                  return (
+                    <CheckinRow
+                      key={checkin.id}
+                      checkin={checkin}
+                      person={person}
+                      needState={needLiveState(checkin, selectedRound ?? undefined)}
+                      intakeName={
+                        showIntake && person?.home_cohort_id
+                          ? cohortNames.get(person.home_cohort_id)
+                          : null
+                      }
+                      footer={
+                        checkin.participant_id === participant.id && checkin.need ? (
+                          <ResolveNeedButton
+                            id={checkin.id}
+                            resolved={checkin.need_state === "resolved"}
+                          />
+                        ) : null
+                      }
+                    />
+                  );
+                })}
+              </ul>
             )}
           </>
         )}
