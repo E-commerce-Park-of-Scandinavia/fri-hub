@@ -7,6 +7,12 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    /*
+     * Everything except static assets and the files a browser fetches before
+     * anyone has signed in. The manifest and its icons must stay public:
+     * the browser reads them to offer "Add to Home Screen", and iOS fetches
+     * the icon without carrying the session cookie.
+     */
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/|brand/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
