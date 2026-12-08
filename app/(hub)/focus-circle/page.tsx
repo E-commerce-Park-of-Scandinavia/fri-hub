@@ -45,8 +45,11 @@ export default async function FocusCirclePage({
   // Which round the group view is showing: the one asked for, else the most
   // recent that anybody has actually checked into.
   const requested = typeof params.round === "string" ? params.round : null;
+  const participantCheckins = all.filter(
+    (c) => peopleById.get(c.participant_id)?.role === "participant",
+  );
   const roundsWithCheckins = rounds.filter((r) =>
-    all.some((c) => c.session_id === r.id),
+    participantCheckins.some((c) => c.session_id === r.id),
   );
   const selectedRound =
     (requested ? roundsById.get(requested) : null) ?? roundsWithCheckins[0] ?? null;
@@ -65,8 +68,14 @@ export default async function FocusCirclePage({
 
   const previous = openSession ? await getPreviousCheckin(openSession.id) : null;
 
+  // Sylvia and the other admins run the session rather than take part, so
+  // their rows never appear here — and the count below matches the admin
+  // round sheet, which has always counted participants only.
+  const isParticipant = (id: string) =>
+    peopleById.get(id)?.role === "participant";
+
   let group = selectedRound
-    ? all.filter((c) => c.session_id === selectedRound.id)
+    ? all.filter((c) => c.session_id === selectedRound.id && isParticipant(c.participant_id))
     : [];
   if (tagFilter) group = group.filter((c) => c.need_tag === tagFilter);
   if (openOnly) {
