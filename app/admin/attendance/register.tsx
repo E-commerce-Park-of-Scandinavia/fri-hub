@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveRegister, type RegisterState } from "./actions";
 import { Button, Input, Notice } from "@/components/ui";
@@ -12,10 +12,12 @@ const IDLE: RegisterState = { status: "idle" };
 /** Purple for here, orange for excused, plain dark for missed. No red: an
  *  absence is a fact to record, not an accusation. */
 const STATE_STYLE: Record<AttendanceState, string> = {
-  present: "has-[:checked]:border-accent has-[:checked]:bg-accent",
-  excused: "has-[:checked]:border-highlight has-[:checked]:bg-highlight",
-  missed: "has-[:checked]:border-ink has-[:checked]:bg-ink",
+  present: "border-accent bg-accent text-white",
+  excused: "border-highlight bg-highlight text-white",
+  missed: "border-ink bg-ink text-white",
 };
+
+type Mark = { state: AttendanceState; note: string };
 
 function Save() {
   const { pending } = useFormStatus();
@@ -28,20 +30,20 @@ function Save() {
 
 function Row({
   person,
-  existing,
+  mark,
+  onChange,
 }: {
   person: Participant;
-  existing: SessionAttendance | undefined;
+  mark: Mark;
+  onChange: (next: Mark) => void;
 }) {
   const label = person.company_name ?? person.full_name;
-  // Nobody is absent by default. Most people turn up, so the register is one
-  // tap for the exceptions rather than thirteen taps for the rule.
-  const current = existing?.state ?? "present";
 
   return (
     <li className="border-line flex flex-wrap items-center gap-x-4 gap-y-3 border-t px-4 py-3">
       <input type="hidden" name="participant_id" value={person.id} />
       <input type="hidden" name={`label_${person.id}`} value={label} />
+      <input type="hidden" name={`state_${person.id}`} value={mark.state} />
 
       <span className="min-w-0 flex-1 basis-48">
         <span className="block text-sm font-bold">{label}</span>
@@ -52,26 +54,27 @@ function Row({
 
       <span className="flex gap-1.5">
         {ATTENDANCE_STATES.map((state) => (
-          <label
+          <button
             key={state}
-            className={`border-line bg-surface hover:border-accent cursor-pointer border px-3 py-1.5 text-sm font-semibold select-none has-[:checked]:text-white ${STATE_STYLE[state]}`}
+            type="button"
+            aria-pressed={mark.state === state}
+            onClick={() => onChange({ ...mark, state })}
+            className={`cursor-pointer border px-3 py-1.5 text-sm font-semibold ${
+              mark.state === state
+                ? STATE_STYLE[state]
+                : "border-line bg-surface hover:border-accent"
+            }`}
           >
-            <input
-              type="radio"
-              name={`state_${person.id}`}
-              value={state}
-              defaultChecked={current === state}
-              className="sr-only"
-            />
             {ATTENDANCE_LABELS[state]}
-          </label>
+          </button>
         ))}
       </span>
 
       <span className="basis-full sm:basis-56">
         <Input
           name={`note_${person.id}`}
-          defaultValue={existing?.note ?? ""}
+          value={mark.note}
+          onChange={(e) => onChange({ ...mark, note: e.target.value })}
           placeholder="sick, holiday, left early…"
           aria-label={`Note for ${label}`}
         />
@@ -90,7 +93,32 @@ export default function Register({
   existing: Record<string, SessionAttendance>;
 }) {
   const [state, action] = useActionState(saveRegister, IDLE);
+
+  // Held in state rather than left to the DOM. React resets an uncontrolled
+  // form once its action returns, so a register rejected for a missing reason
+  // would throw away every other change made on the way down the list.
+  //
+  // Nobody is absent by default: most people turn up, so taking the register
+  // is a tap or two for the exceptions rather than fifteen for the rule.
+  const [marks, setMarks] = useState<Record<string, Mark>>(() =>
+    Object.fromEntries(
+      groups.flatMap((g) =>
+        g.people.map((p) => [
+          p.id,
+          {
+            state: existing[p.id]?.state ?? ("present" as AttendanceState),
+            note: existing[p.id]?.note ?? "",
+          },
+        ]),
+      ),
+    ),
+  );
+
+  const setMark = (id: string, next: Mark) =>
+    setMarks((all) => ({ ...all, [id]: next }));
+
   const total = groups.reduce((n, g) => n + g.people.length, 0);
+  const away = Object.values(marks).filter((m) => m.state !== "present").length;
 
   return (
     <form action={action}>
@@ -109,7 +137,8 @@ export default function Register({
                 <Row
                   key={person.id}
                   person={person}
-                  existing={existing[person.id]}
+                  mark={marks[person.id] ?? { state: "present", note: "" }}
+                  onChange={(next) => setMark(person.id, next)}
                 />
               ))}
             </ul>
@@ -127,8 +156,13 @@ export default function Register({
           Everyone starts as Here — change only the people who were not. An
           excused absence needs a reason, and never counts against anyone.
         </p>
-        <Save />
-        <span className="text-muted ml-3 text-xs">{total} in the room</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <Save />
+          <span className="text-muted text-xs">
+            {total} in the room
+            {away > 0 ? ` · ${away} away` : ""}
+          </span>
+        </div>
       </div>
     </form>
   );

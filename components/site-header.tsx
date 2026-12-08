@@ -13,7 +13,7 @@ function isActive(pathname: string, href: string) {
 }
 
 /**
- * One header for every width. Nine destinations is too many for a single row,
+ * One header for every width. Ten-odd destinations are too many for a single row,
  * so above 1024px the account links fold into a menu behind the person's name,
  * and below it everything collapses behind one button — rather than wrapping
  * into four rows, which ate a third of a phone screen before any content.
@@ -85,8 +85,10 @@ export function SiteHeader({
           ) : null}
         </Link>
 
-        {/* Desktop: the destinations themselves. */}
-        <nav className="ml-auto hidden items-center lg:flex">
+        {/* Desktop: the destinations themselves. The admin side has eleven,
+            which does not fit one row until about 1470px, so the row wraps
+            rather than pushing the page sideways. */}
+        <nav className="ml-auto hidden min-w-0 flex-wrap items-center justify-end lg:flex">
           {items.map((item) => (
             <Link
               key={item.href}
