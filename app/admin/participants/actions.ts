@@ -3,6 +3,7 @@
 import { normaliseUrl, siteUrl } from "@/lib/url";
 
 import { revalidatePath } from "next/cache";
+import { record } from "@/lib/audit";
 import { headers } from "next/headers";
 import { requireAdmin } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -51,6 +52,11 @@ export async function createParticipant(
     };
   }
 
+  await record("create_participant", {
+    type: "participant",
+    label: full_name,
+    detail: { email, role: formData.get("role") === "admin" ? "admin" : "participant" },
+  });
   revalidatePath("/admin/participants");
   return { status: "ok", message: `${full_name} added. Send the invite when ready.` };
 }
@@ -63,6 +69,16 @@ export async function updateParticipant(
   const id = String(formData.get("id") ?? "");
 
   const supabase = await createClient();
+
+  // Read first: a promotion to admin is the single most consequential edit
+  // on this page, and it cannot be seen in the log without the old value.
+  const { data: was } = await supabase
+    .from("participants")
+    .select("full_name, company_name, role")
+    .eq("id", id)
+    .maybeSingle();
+  const nextRole = formData.get("role") === "admin" ? "admin" : "participant";
+
   const { error } = await supabase
     .from("participants")
     .update({
@@ -78,6 +94,18 @@ export async function updateParticipant(
     .eq("id", id);
 
   if (error) return { status: "error", message: error.message };
+
+  const label = was?.company_name ?? was?.full_name ?? null;
+  if (was && was.role !== nextRole) {
+    await record("change_role", {
+      type: "participant",
+      id,
+      label,
+      detail: { from: was.role, to: nextRole },
+    });
+  } else {
+    await record("update_participant", { type: "participant", id, label });
+  }
 
   revalidatePath("/admin/participants");
   return { status: "ok", message: "Saved." };
@@ -95,8 +123,23 @@ export async function deleteParticipant(
   }
 
   const supabase = await createClient();
+
+  // Read before deleting: afterwards there is nobody left to name.
+  const { data: was } = await supabase
+    .from("participants")
+    .select("full_name, company_name, email")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabase.from("participants").delete().eq("id", id);
   if (error) return { status: "error", message: error.message };
+
+  await record("delete_participant", {
+    type: "participant",
+    id,
+    label: was?.company_name ?? was?.full_name ?? null,
+    detail: { email: was?.email ?? null },
+  });
 
   revalidatePath("/admin/participants");
   return { status: "ok", message: "Removed." };
@@ -137,5 +180,6 @@ export async function sendInvite(
     return { status: "error", message: (err as Error).message };
   }
 
+  await record("send_invite", { detail: { email } });
   return { status: "ok", message: `Invite sent to ${email}.` };
 }

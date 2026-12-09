@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ParticipantProfile } from "@/components/participant-profile";
 import { getDirectory, requireParticipant } from "@/lib/data";
+import { record } from "@/lib/audit";
 
 export default async function ParticipantPage({
   params,
@@ -14,6 +15,17 @@ export default async function ParticipantPage({
   const people = await getDirectory();
   const person = people.find((p) => p.id === id);
   if (!person) notFound();
+
+  // Reading someone else's contact details and their answers about the
+  // business is the thing worth being able to account for later. Opening
+  // your own profile is not.
+  if (person.id !== me.id) {
+    await record("view_profile", {
+      type: "participant",
+      id: person.id,
+      label: person.company_name ?? person.full_name,
+    });
+  }
 
   const visible = people.filter((p) => p.role !== "admin" || p.id === me.id);
   const index = visible.findIndex((p) => p.id === person.id);

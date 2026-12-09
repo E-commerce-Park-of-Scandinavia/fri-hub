@@ -8,6 +8,10 @@ const ERRORS: Record<string, string> = {
   "link-expired":
     "That sign-in link has expired or was already used. Request a new one below.",
   "google-cancelled": "Google sign-in was cancelled. Nothing has changed.",
+  "session-expired":
+    "You have been signed out because it had been a while. Sign in again to carry on.",
+  "admin-reauth":
+    "Admin pages need a recent sign-in, because they show everyone’s details. Sign in again to continue.",
   "google-unavailable":
     "Google sign-in is not available right now. Use the email link below instead.",
 };

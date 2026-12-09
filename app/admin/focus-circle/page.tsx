@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge, Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { requireAdmin } from "@/lib/data";
+import { record } from "@/lib/audit";
 import { focusCircleRounds, needLiveState } from "@/lib/focus-circle";
 import { formatSessionDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,7 @@ export default async function AdminFocusCirclePage({
   searchParams,
 }: PageProps<"/admin/focus-circle">) {
   await requireAdmin();
+  await record("view_focus_circle");
   const params = await searchParams;
   const supabase = await createClient();
 

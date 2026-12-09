@@ -8,6 +8,7 @@ import {
   SectionTitle,
 } from "@/components/ui";
 import { requireAdmin } from "@/lib/data";
+import { record } from "@/lib/audit";
 import {
   attendanceRatio,
   isRegisteredSession,
@@ -32,6 +33,7 @@ export default async function AdminAttendancePage({
   searchParams,
 }: PageProps<"/admin/attendance">) {
   await requireAdmin();
+  await record("view_attendance");
   const params = await searchParams;
   const supabase = await createClient();
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { record } from "@/lib/audit";
 import { requireAdmin } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,6 +45,12 @@ export async function setCohortMemberships(
       .insert(final.map((cohort_id) => ({ participant_id: participantId, cohort_id })));
     if (error) return { status: "error", message: error.message };
   }
+
+  await record("set_cohorts", {
+    type: "participant",
+    id: participantId,
+    detail: { cohorts: final.length },
+  });
 
   revalidatePath("/admin/participants");
   revalidatePath("/directory");

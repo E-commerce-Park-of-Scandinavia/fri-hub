@@ -2,6 +2,7 @@ import Link from "next/link";
 import { KpiDashboard } from "@/components/kpi-dashboard";
 import { Badge, Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { requireAdmin } from "@/lib/data";
+import { record } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
 import {
   currentPeriod,
@@ -17,6 +18,10 @@ export default async function AdminKpisPage({ searchParams }: PageProps<"/admin/
   await requireAdmin();
   const params = await searchParams;
   const focus = typeof params.participant === "string" ? params.participant : null;
+
+  // The overview is a wall of numbers; opening one founder's revenue is the
+  // act that should leave a trace, so only that is recorded.
+  if (focus) await record("view_kpis", { type: "participant", id: focus });
 
   const supabase = await createClient();
   const [{ data: entries }, { data: people }] = await Promise.all([

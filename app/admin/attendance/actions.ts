@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/data";
+import { record } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
 import { ATTENDANCE_STATES } from "@/lib/attendance";
 import type { AttendanceState } from "@/lib/types";
@@ -59,6 +60,15 @@ export async function saveRegister(
     .upsert(rows, { onConflict: "session_id,participant_id" });
 
   if (error) return { status: "error", message: error.message };
+
+  await record("save_attendance", {
+    type: "session",
+    id: sessionId,
+    detail: {
+      people: rows.length,
+      away: rows.filter((r) => r.state !== "present").length,
+    },
+  });
 
   revalidatePath("/admin/attendance");
   revalidatePath("/schedule");
