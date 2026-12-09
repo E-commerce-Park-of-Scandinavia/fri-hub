@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { googleLoginEnabled, siteUrl } from "@/lib/url";
+import { siteUrl } from "@/lib/url";
+import { googleSignInAvailable } from "@/lib/google-login";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string };
 
@@ -67,7 +68,11 @@ export async function sendMagicLink(
  * participant row for it, and nothing in the hub is readable without one.
  */
 export async function startGoogleSignIn(formData: FormData) {
-  if (!googleLoginEnabled()) redirect("/login?error=google-unavailable");
+  // Checked again here, not only when the page was drawn: the button may
+  // have been on screen since before Google was switched off.
+  if (!(await googleSignInAvailable())) {
+    redirect("/login?error=google-unavailable");
+  }
 
   const next = String(formData.get("next") ?? "/");
   const supabase = await createClient();

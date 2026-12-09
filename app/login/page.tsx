@@ -1,6 +1,6 @@
 import LoginForm from "./login-form";
 import { Notice } from "@/components/ui";
-import { googleLoginEnabled } from "@/lib/url";
+import { googleSignInAvailable } from "@/lib/google-login";
 
 const ERRORS: Record<string, string> = {
   "no-participant":
@@ -44,7 +44,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
       ) : null}
 
-      <LoginForm next={next} withGoogle={googleLoginEnabled()} />
+      <LoginForm next={next} withGoogle={await googleSignInAvailable()} />
 
       <p className="text-muted mt-8 text-xs">
         The hub is invite-only — there is no sign-up. If your address is not
