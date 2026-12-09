@@ -53,7 +53,7 @@ export default function ProfileForm({ participant }: { participant: Participant 
       <Card>
         <SectionTitle>About you</SectionTitle>
         <div className="border-line mb-6 border-b pb-6">
-          <AvatarUpload initialUrl={participant.photo_url} name="photo_url" />
+          <AvatarUpload initialPath={participant.photo_url} name="photo_url" />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name">

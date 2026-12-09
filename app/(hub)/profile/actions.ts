@@ -42,7 +42,6 @@ export async function saveProfile(
     "instagram_url",
     "tiktok_url",
     "facebook_url",
-    "photo_url",
   ]);
 
   const patch: Record<string, string | null> = {};
@@ -53,6 +52,23 @@ export async function saveProfile(
 
   if (!patch.full_name) {
     return { status: "error", message: "Your name cannot be empty." };
+  }
+
+  // photo_url is an object path in a private bucket, not a link. The storage
+  // policy refuses a write outside your own folder, but this field arrives as
+  // ordinary form data and is written to the participants row rather than to
+  // storage, so without this check someone could point their row at another
+  // person's photo, or at any text at all.
+  if (patch.photo_url) {
+    const mine = ["jpg", "png", "webp"].map(
+      (ext) => participant.auth_user_id + "/avatar." + ext,
+    );
+    if (!participant.auth_user_id || !mine.includes(patch.photo_url)) {
+      return {
+        status: "error",
+        message: "That photo could not be saved. Please upload it again.",
+      };
+    }
   }
 
   const supabase = await createClient();

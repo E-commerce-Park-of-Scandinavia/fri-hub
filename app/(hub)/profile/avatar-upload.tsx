@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Notice } from "@/components/ui";
 
@@ -8,21 +8,43 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 
 /**
- * Uploads straight from the browser to Supabase Storage, then hands the public
- * URL to the surrounding form through a hidden input, so saving the profile
- * stays one ordinary form submit.
+ * Uploads straight from the browser to Supabase Storage, then hands the
+ * object path to the surrounding form through a hidden input, so saving the
+ * profile stays one ordinary form submit.
+ *
+ * The bucket is private (migration 0018), so what gets stored is the path and
+ * what gets displayed is a short-lived signed URL. Keeping the two apart
+ * matters: submitting the signed URL would save a credential into the
+ * database that stops working within the hour.
  */
 export default function AvatarUpload({
-  initialUrl,
+  initialPath,
   name,
 }: {
-  initialUrl: string | null;
+  initialPath: string | null;
   name: string;
 }) {
-  const [url, setUrl] = useState(initialUrl);
+  const [path, setPath] = useState(initialPath);
+  const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sign whatever path we are holding so it can be shown. Re-runs after an
+  // upload, which is what refreshes the thumbnail.
+  useEffect(() => {
+    if (!path) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await createClient()
+        .storage.from("avatars")
+        .createSignedUrl(path, 60 * 60);
+      if (!cancelled) setPreview(data?.signedUrl ?? null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
 
   async function handleFile(file: File) {
     setError(null);
@@ -59,12 +81,7 @@ export default function AvatarUpload({
         return;
       }
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("avatars").getPublicUrl(path);
-
-      // Cache-bust, or the browser keeps showing the previous photo.
-      setUrl(`${publicUrl}?v=${Date.now()}`);
+      setPath(path);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -79,13 +96,13 @@ export default function AvatarUpload({
         JPEG, PNG or WebP, up to 5 MB. Shown in the directory next to your name.
       </span>
 
-      <input type="hidden" name={name} value={url ?? ""} />
+      <input type="hidden" name={name} value={path ?? ""} />
 
       <div className="flex flex-wrap items-center gap-4">
-        {url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- storage URL, no loader needed
+        {preview ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed URL, no loader needed
           <img
-            src={url}
+            src={preview}
             alt="Your profile photo"
             width={96}
             height={96}
@@ -114,14 +131,17 @@ export default function AvatarUpload({
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {busy ? "Uploading…" : url ? "Change photo" : "Choose a photo"}
+            {busy ? "Uploading…" : path ? "Change photo" : "Choose a photo"}
           </Button>
-          {url ? (
+          {path ? (
             <Button
               type="button"
               tone="secondary"
               disabled={busy}
-              onClick={() => setUrl(null)}
+              onClick={() => {
+              setPath(null);
+              setPreview(null);
+            }}
             >
               Remove
             </Button>

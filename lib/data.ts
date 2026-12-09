@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { signAvatars } from "@/lib/avatar";
 import { daysBetween, todayIso } from "@/lib/format";
 import type {
   Benefit,
@@ -163,7 +164,10 @@ export async function getDirectory(): Promise<Participant[]> {
     .from("participants")
     .select("*")
     .order("full_name", { ascending: true });
-  return (data as Participant[] | null) ?? [];
+
+  // Photos sit in a private bucket, so hand the pages something they can
+  // actually render. One signing request covers the whole directory.
+  return signAvatars((data as Participant[] | null) ?? []);
 }
 
 export async function getKnowledgeHubItems(): Promise<KnowledgeHubItem[]> {
