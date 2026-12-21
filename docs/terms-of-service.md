@@ -1,11 +1,10 @@
 # Terms of Use — Future Retail Incubator Hub
 
 > **Draft for review.** Short on purpose: this is a private portal for about
-> twenty people, not a consumer product. Everything marked **[DECIDE]** needs
-> E-commerce Park to choose. Have whoever handles your contracts read it.
+> twenty people, not a consumer product. One thing is still open — the
+> liability clause, which is a question for whoever handles your contracts.
 >
-> Publish at `https://ecommercepark.eu/fri-hub-terms/` (or similar) and give
-> Google that URL on the OAuth Branding page.
+> To publish: `hub.ecommercepark.eu/terms`, alongside the privacy policy.
 
 ## What this is
 
@@ -22,8 +21,9 @@ Only people invited by E-commerce Park as part of the programme. There is no
 public sign-up. Your access is personal to you — please do not share your
 sign-in link or let anyone else use your account.
 
-Access ends **[DECIDE: when your programme finishes / when your alumni period
-ends / when you ask us to close it]**.
+Access ends one year after your programme finishes, which is also when what
+the hub holds about you is deleted — see the
+[privacy policy](#). You can ask us to close your account sooner at any time.
 
 ## What we ask of you
 

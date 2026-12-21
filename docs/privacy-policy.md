@@ -1,12 +1,13 @@
 # Privacy Policy — Future Retail Incubator Hub
 
 > **Draft for review.** Written from what the hub actually stores and sends,
-> verified against the database on 9 December 2026. Everything marked
-> **[DECIDE]** is a choice only E-commerce Park can make. Have whoever handles
-> GDPR read it before it goes on the website.
+> verified against the database, and updated on 21 December 2026. Retention is
+> decided: one year. One thing is still open — the legal bases in the table
+> below, which is a question for whoever handles GDPR rather than a question
+> about the software.
 >
-> Publish at `https://ecommercepark.eu/fri-hub-privacy/` (or similar) and give
-> Google that URL on the OAuth Branding page.
+> To publish: `hub.ecommercepark.eu/privacy`, linked from the login page, so
+> people can read it before they sign in.
 
 ## Who is responsible
 
@@ -97,11 +98,9 @@ record cannot be edited or deleted by anyone, including staff.
   is recorded.
 - **No one else.** The hub is not public and is not indexed by search engines.
 
-**[DECIDE — one exception to confirm]** Profile photos are currently served from
-a public address. Anyone who has the exact link to a photo can open it without
-signing in, although the links are not published anywhere and the rest of the
-hub requires a login. Either state this here plainly, or have the photos moved
-behind the login.
+Profile photos follow the same rule as the rest of your profile: they are
+stored privately and shown only to people who are allowed to see your entry.
+A photo cannot be opened by anyone who is not signed in.
 
 ## Where your information is kept
 
@@ -111,24 +110,28 @@ Everything is stored and processed inside the European Union.
 |---|---|---|
 | Supabase | Database, profile photos, sign-in | Frankfurt, Germany (`eu-central-1`) |
 | Vercel | Runs the hub | Frankfurt, Germany (`fra1`) |
-| Google | Optional "Sign in with Google" | See Google's own privacy policy |
+| Google Workspace | Sends the sign-in emails | EU data regions |
 
 Supabase and Vercel are United States companies hosting within the EU under
-standard data processing agreements. If you sign in with Google, Google confirms
-your identity to us and we receive your name, email address and profile picture;
-we do not get access to your Google account, your mail, or your files.
+standard data processing agreements.
+
+Signing in is by a one-time link sent to your email address. There is no
+password, and no sign-in through Google, Facebook or any other account.
 
 ## How long it is kept
 
-**[DECIDE]** The hub currently keeps everything indefinitely. A reasonable
-policy, to confirm and then state here:
+We keep what is in the hub while you are on the programme, and for **one year**
+after your programme ends. After that it is deleted.
 
-- While you are on the programme, and for **[N] years** afterwards, so alumni
-  can stay in the directory and so programme outcomes can be reported.
-- Business figures kept in aggregate for programme reporting after that point,
-  with names removed.
-- Deleted within **[N] days** of a deletion request, unless we are required to
-  keep something for accounting or funding purposes.
+The one thing that outlives it is **programme statistics with the names taken
+off** — how many businesses took part, how they grew in total, how many are
+still trading. These are no longer about an identifiable person, so they are
+not personal data and are kept for reporting on the programme.
+
+If you ask us to delete your information sooner, we will do it within **30
+days**, unless we are required by law to keep a specific record — for example
+an invoice, which Swedish bookkeeping rules make us keep for seven years. That
+is an accounting record held elsewhere, not your profile in the hub.
 
 ## Your rights
 
@@ -146,7 +149,7 @@ Authority for Privacy Protection (Integritetsskyddsmyndigheten, IMY),
 ## Security
 
 Access is by invitation only. Signing in is by a single-use link sent to your
-email address, or with Google — there are no passwords to steal or reuse.
+email address — there are no passwords to steal, reuse or leak.
 Sessions end automatically after thirty days, and staff must sign in again every
 day before reaching any page that shows other people's information. Who may see
 what is enforced in the database itself, not only in the pages you see. Access
