@@ -156,6 +156,42 @@ back out. Nothing in the hub is readable without that row.
 `info@theircompany.se` cannot sign in with a different address — correctly,
 but confusingly. Add the address they actually use.
 
+### Getting back in if the admins are gone
+
+The worry this answers: someone leaves, someone is off sick, and nobody can
+sign in to run the programme.
+
+**The hub is not the way back in.** Whoever has access to the Supabase
+project can make anyone an admin, with no hub login involved at all. In the
+SQL Editor:
+
+```sql
+update participants
+   set role = 'admin'
+ where email = 'theirname@ecommercepark.se';
+```
+
+If they have no row yet, create one first with their name and email, then
+invite them from the Participants page — or have an existing admin do it.
+
+So the thing to protect is **access to the Supabase project**, not a login to
+the hub. Keep at least two people on the Supabase organisation, and keep the
+Vercel team and GitHub organisation owned by `info@ecommercepark.se` rather
+than by an individual.
+
+**On the shared `info@ecommercepark.se` admin account.** It exists as a
+safety net and has never been signed in. Two things worth knowing about it:
+anyone who can read that mailbox can sign themselves in as an admin, because
+sign-in is a link to the mailbox; and the audit log will record whatever they
+do as "E-commerce Park (shared admin)", so there is no way to tell afterwards
+which person it was. Named admins do not have either problem.
+
+There are currently three named admins who have all signed in, which already
+covers illness and holidays. The shared account is insurance against everyone
+leaving at once — a situation the SQL above also covers, without the mailbox.
+
+---
+
 ### ⚠️ Email sending — the one thing that will bite you
 
 Supabase's built-in email service is **rate-limited to a handful of messages per
