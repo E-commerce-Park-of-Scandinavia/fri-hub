@@ -29,59 +29,81 @@ address, and it must be copied exactly.
 
 ---
 
-## Step 1 — Open the DNS settings
+## Step 1 — Open the DNS editor
 
 1. Sign in at **customerzone.loopia.se**
-2. Find **ecommercepark.eu** in the domain list and click it
-3. Click **DNS-inställningar** (DNS settings)
+2. Under **Domännamn**, click **ecommercepark.eu**
+3. A panel opens titled *Vad vill du göra?*
+4. Scroll down to the pink buttons under *Fler inställningar för
+   ecommercepark.eu* and click **DNS-editor**
 
-You will see a list of existing records. **Do not change or delete any of
-them.** We are only adding one.
+You will see a warning in red saying that changing the zone can break the
+domain configuration. That is expected. We are adding one new name and
+touching nothing else.
+
+### ⚠️ Do not use the "DNS" option higher up the same panel
+
+Near the top, under **Konfigurering**, there is a list of radio buttons:
+*Hemsida hos Loopia*, *Loopia Sitebuilder*, *Vidarebefordra*, **DNS**, *Inga
+inställningar*.
+
+**Leave that alone.** It must stay on **Hemsida hos Loopia**. It controls
+where the whole domain points, and switching it to DNS and saving would take
+the ecommercepark.eu website offline. It is not the setting we want, despite
+being called DNS.
 
 ---
 
-## Step 2 — Check for an existing `hub` record
+## Step 2 — Look at what is already there
 
-Look down the list for a subdomain called **hub**.
+The editor lists the existing records, grouped by name. You should see
+roughly:
 
-- **It is not there** → good, go to step 3.
-- **It is there** → tell Sylvia before changing anything, and wait. Something
-  else may be using it.
+| Name | Records |
+|---|---|
+| `@` | the website, the Loopia nameservers, a Google verification record |
+| `www` | the www version of the website |
+| `*` | a wildcard |
 
-You may also see a record called **\*** (just an asterisk). That is a wildcard,
-and it is why `hub.ecommercepark.eu` already appears to work today. **Leave it
-alone.** The record we are adding is more specific, so it takes priority
-automatically.
+**Do not change or delete any of them.** In particular leave the `*`
+wildcard alone — it is why `hub.ecommercepark.eu` already seems to resolve
+today. The record we are adding is more specific, so it wins automatically.
+
+If you see a name called **hub** already, stop and tell Sylvia before
+changing anything.
 
 ---
 
 ## Step 3 — Add the subdomain
 
-1. Find the field for adding a new subdomain — **Lägg till subdomän**
-2. Type: `hub`
+1. Click **Lägg till subdomän**
+2. Type `hub` — just that word, not `hub.ecommercepark.eu`
 3. Confirm
 
-The subdomain `hub.ecommercepark.eu` now appears in the list with no records
-under it.
+A new `hub` section appears in the list with no records under it.
 
 ---
 
 ## Step 4 — Add the CNAME record
 
-Under the new `hub` subdomain:
+On the new `hub` row, click **Lägg till record** and fill in:
 
-1. Choose record type **CNAME**
-2. In the value field, paste the address Sylvia gave you —
-   `cname.vercel-dns.com` or whatever she sent, **exactly as written**
-3. Leave TTL at whatever Loopia suggests (usually 3600)
-4. Save
+| Field | Value |
+|---|---|
+| **Typ** | `CNAME` |
+| **TTL** | `3600` |
+| **Data** | the address Sylvia sent you, pasted exactly |
 
-### Two things that catch people out
+Save.
 
-- **No trailing dot and no `https://`** — just the plain address.
-- **CNAME only.** If Loopia will not let you add a CNAME here and offers only
-  an A record, stop and tell Sylvia. An A record would need an IP address
-  instead, and that is a different instruction.
+### Three things that catch people out
+
+- **No `https://` and no trailing dot** — just the plain address.
+- **CNAME, not A.** If the editor will not offer CNAME and gives only A or
+  AAAA, stop and tell Sylvia. An A record needs a different value and that
+  has to come from Vercel.
+- **Nothing else gets edited.** If you find yourself changing an existing
+  row, something has gone wrong — close without saving and ask.
 
 ---
 
