@@ -211,12 +211,27 @@ export function isExpired(benefit: Benefit) {
   return benefit.valid_until !== null && benefit.valid_until < todayIso();
 }
 
-/** This participant's KPI months, oldest first. RLS limits it to their own. */
+/**
+ * This participant's own KPI months, oldest first.
+ *
+ * Scoped here as well as by RLS, which is not belt and braces: kpi_read_own
+ * is `is_admin() or participant_id = current_participant_id()`, so for an
+ * admin an unscoped select returns every participant's rows. That is correct
+ * as permission — an admin may read them — but wrong as meaning, because this
+ * query is what "My KPIs" is built from. Sylvia's own chart was plotting
+ * another participant's figures alongside hers, and the headline number and
+ * the month-on-month change were computed across the mixture.
+ *
+ * The policy is the right place for who may read a row. It cannot know which
+ * rows a particular page is about.
+ */
 export async function getMyKpiEntries() {
+  const participant = await requireParticipant();
   const supabase = await createClient();
   const { data } = await supabase
     .from("kpi_entries")
     .select("*")
+    .eq("participant_id", participant.id)
     .order("period", { ascending: true });
   return data ?? [];
 }

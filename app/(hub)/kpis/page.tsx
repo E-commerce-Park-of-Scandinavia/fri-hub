@@ -1,21 +1,16 @@
 import KpiForm from "./kpi-form";
 import { KpiDashboard } from "@/components/kpi-dashboard";
 import { Notice, PageHeader } from "@/components/ui";
-import { requireParticipant } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
+import { getMyKpiEntries, requireParticipant } from "@/lib/data";
 import type { KpiEntry } from "@/lib/kpi";
 
 export default async function KpisPage() {
   const participant = await requireParticipant();
-  const supabase = await createClient();
 
-  // Row Level Security limits this to the caller's own rows.
-  const { data } = await supabase
-    .from("kpi_entries")
-    .select("*")
-    .order("period", { ascending: true });
-
-  const entries = (data as KpiEntry[] | null) ?? [];
+  // Through the shared helper rather than a query of its own: RLS lets an
+  // admin read every participant's rows, so an unscoped select here put
+  // other people's figures on this person's own page.
+  const entries = (await getMyKpiEntries()) as KpiEntry[];
   const currency = participant.kpi_currency ?? "SEK";
 
   return (
