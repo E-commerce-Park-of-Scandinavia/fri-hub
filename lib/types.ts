@@ -75,6 +75,7 @@ export type Participant = {
   tiktok_url: string | null;
   facebook_url: string | null;
   photo_url: string | null;
+  anonymised_at: string | null;
   home_cohort_id: string | null;
   role: ParticipantRole;
   status: ParticipantStatus;

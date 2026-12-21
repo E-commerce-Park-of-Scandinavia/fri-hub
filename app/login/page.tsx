@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LoginForm from "./login-form";
 import { Notice } from "@/components/ui";
 
@@ -50,6 +51,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           info@ecommercepark.se
         </a>
         .
+      </p>
+
+      <p className="text-muted mt-4 text-xs">
+        <Link href="/privacy" className="underline">
+          Privacy policy
+        </Link>{" "}
+        ·{" "}
+        <Link href="/terms" className="underline">
+          Terms of use
+        </Link>
       </p>
     </main>
   );

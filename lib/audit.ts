@@ -19,6 +19,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   view_kpis: "Looked at monthly numbers",
   view_focus_circle: "Opened the Focus Circle round sheet",
   view_attendance: "Opened the attendance register",
+  view_retention: "Opened the retention page",
+  anonymise_participant: "Anonymised a former participant",
   view_audit: "Read this log",
   create_participant: "Added a participant",
   update_participant: "Edited a participant",

@@ -15,6 +15,7 @@ const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/cohorts", label: "Cohorts" },
   { href: "/admin/programs", label: "Programmes" },
   { href: "/admin/audit", label: "Audit log" },
+  { href: "/admin/retention", label: "Data retention" },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
