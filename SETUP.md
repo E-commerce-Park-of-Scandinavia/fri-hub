@@ -241,11 +241,59 @@ the seed, then click the link in the email.
 
 ---
 
-## 6. Deploy
+## 6. Deploy — and the domain, as it actually stands
 
-Push to `main`; Vercel builds and deploys automatically. Add the custom domain
-under **Settings → Domains**, then update `NEXT_PUBLIC_SITE_URL` and the Supabase
-redirect URLs to match.
+Push to `main`; Vercel builds and deploys automatically.
+
+### The live address
+
+**`https://hub.ecommercepark.eu`** — live since 21 December 2026, served by
+Vercel from Frankfurt.
+
+`fri-hub.vercel.app` still works and is harmless to leave in place.
+
+### The DNS record, for whoever has to find it again
+
+The domain is at **Loopia**, under the account for `ecommercepark.se`
+(customer number on the invoice). DNS records are edited at
+**customerzone.loopia.se → Domännamn → ecommercepark.eu → DNS-editor**, the
+pink button near the bottom of the panel.
+
+| Name | Type | Data |
+|---|---|---|
+| `hub` | CNAME | `dc9435f7fc09e930.vercel-dns-017.com` |
+
+Two things about that zone are worth knowing before touching it:
+
+- There is a **wildcard `*` record** pointing at Loopia. It makes any
+  subdomain appear to resolve, so `hub.` looked alive long before it worked.
+  A missing CNAME therefore does not look like a missing CNAME — it looks
+  like a certificate error. Do not delete the wildcard; the specific record
+  wins over it automatically.
+- The same panel has a **Konfigurering** radio list with an option called
+  **DNS**. It is not the DNS records screen. It repoints the whole domain,
+  and saving it would take the ecommercepark.eu website offline. It must stay
+  on *Hemsida hos Loopia*.
+
+Step-by-step instructions, written to be handed to someone without context,
+are in [`docs/loopia-dns-instructions.md`](docs/loopia-dns-instructions.md).
+
+### After the domain changes, two settings must follow
+
+Sign-in breaks quietly if either is missed — the email still arrives, the
+link just goes somewhere wrong.
+
+1. **Vercel → Settings → Environment Variables**: set
+   `NEXT_PUBLIC_SITE_URL` to `https://hub.ecommercepark.eu` for Production,
+   then redeploy. Without it the app falls back to whichever domain Vercel
+   considers primary, which is right by accident rather than by intent.
+2. **Supabase → Authentication → URL Configuration**: set the Site URL and
+   add `https://hub.ecommercepark.eu/**` to the Redirect URLs. Supabase
+   refuses to redirect anywhere not on that list, so a sign-in link that is
+   otherwise perfect will silently land on the wrong page.
+
+Then request a sign-in link on the new domain and check the link inside the
+email points at it. That is the only test that covers both settings.
 
 ---
 
