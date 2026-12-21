@@ -1,19 +1,16 @@
 import LoginForm from "./login-form";
 import { Notice } from "@/components/ui";
-import { googleSignInAvailable } from "@/lib/google-login";
 
 const ERRORS: Record<string, string> = {
   "no-participant":
-    "That address is not on the participant list. If you have more than one Google account, check you used the one you were invited with.",
+    "That address is not on the participant list. Check you used the address you were invited with, or contact info@ecommercepark.se.",
   "link-expired":
     "That sign-in link has expired or was already used. Request a new one below.",
-  "google-cancelled": "Google sign-in was cancelled. Nothing has changed.",
   "session-expired":
     "You have been signed out because it had been a while. Sign in again to carry on.",
   "admin-reauth":
     "Admin pages need a recent sign-in, because they show everyone’s details. Sign in again to continue.",
-  "google-unavailable":
-    "Google sign-in is not available right now. Use the email link below instead.",
+
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -44,7 +41,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
       ) : null}
 
-      <LoginForm next={next} withGoogle={await googleSignInAvailable()} />
+      <LoginForm next={next} />
 
       <p className="text-muted mt-8 text-xs">
         The hub is invite-only — there is no sign-up. If your address is not

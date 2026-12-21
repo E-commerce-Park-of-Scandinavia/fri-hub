@@ -74,7 +74,6 @@ In Vercel, add these under **Settings → Environment Variables**:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from Supabase |
 | `NEXT_PUBLIC_SITE_URL` | your real domain, e.g. `https://hub.ecommercepark.se` — no trailing slash |
 | `SUPABASE_SERVICE_ROLE_KEY` | from Supabase — **never** rename this with a `NEXT_PUBLIC_` prefix |
-| `NEXT_PUBLIC_GOOGLE_LOGIN` | `true` once Google sign-in is set up (section 4a). Leave unset until then |
 
 The service_role key bypasses all security rules. It is used in exactly one place
 (`lib/supabase/admin.ts`, for sending invite emails) and never reaches the browser.
@@ -130,54 +129,32 @@ address that has not been invited cannot create an account regardless.
 
 ---
 
-## 4a. Google sign-in (optional)
+## 4a. Sign-in: the email link, and only the email link
 
-A second way in, not a replacement. Two people on the participant list are on
-Microsoft addresses and a dozen more are on their own domains, which may or may
-not be Google — the email link has to stay for them.
+Sign-in is a one-time link sent to the address on the participant's row.
+There is no password, no Google button and no other provider.
 
-**In Google Cloud Console** (console.cloud.google.com), signed in as
-`info@ecommercepark.se`:
+Google sign-in was built in December 2026 and removed before launch. It was
+a decision about what the hub should depend on, not a technical failure:
+publishing a Google consent screen requires a privacy policy, terms of
+service and a verified domain, and leaving it unpublished shows every
+participant a "Google hasn't verified this app" warning. Adding it back means
+accepting that paperwork — see `docs/privacy-policy.md`, which was written for
+it and is worth having regardless.
 
-1. Create a project, e.g. *FRI Hub*.
-2. **APIs & Services → OAuth consent screen**. Choose **External**. App name
-   *Future Retail Incubator Hub*, support email `info@ecommercepark.se`, and the
-   same as the developer contact. Scopes: leave the defaults — `email` and
-   `profile` only. These are **not** sensitive scopes, so Google does not
-   require app verification.
-3. **Publish** the app. Left in Testing, only addresses you list by hand can
-   sign in.
-4. **Credentials → Create credentials → OAuth client ID → Web application**.
-   Under *Authorized redirect URIs* add exactly:
+### What stops an uninvited address
 
-   ```
-   https://<your-project-ref>.supabase.co/auth/v1/callback
-   ```
+`sendMagicLink` passes `shouldCreateUser: false`, so Supabase will not create
+an account for an address that has not been invited. The form answers the same
+way either way, so it cannot be used to find out who is on the programme.
 
-   The project ref is the first part of your Supabase URL. One URI is enough —
-   Google redirects to Supabase, and Supabase redirects back to whichever site
-   started it, so localhost and production both work from this one entry.
-5. Copy the **Client ID** and **Client secret**.
+`app/auth/confirm/route.ts` is the second gate: being signed in is not
+membership here. An auth user with no `participants` row is signed straight
+back out. Nothing in the hub is readable without that row.
 
-**In Supabase**: **Authentication → Providers → Google**. Enable it, paste both
-values, save.
-
-**In Vercel**: set `NEXT_PUBLIC_GOOGLE_LOGIN=true` and redeploy. The button
-stays hidden until this is set, because Supabase answers an unconfigured
-provider with raw JSON rather than a readable error.
-
-### What stops an uninvited Google account
-
-`signInWithOAuth` has no `shouldCreateUser`, so Supabase will mint an auth user
-for any Google account that reaches it. That is fine: being signed in is not
-membership here. `app/auth/confirm/route.ts` looks for a `participants` row and,
-finding none, signs the account straight back out and says so. Nothing in the
-hub is readable without that row.
-
-**People are matched on email address**, lower-cased. If someone was invited as
-`info@theircompany.se` but signs in with a personal Gmail, they will be turned
-away — correctly, but confusingly. Either add the address they actually use, or
-tell them which one to pick.
+**People are matched on email address**, lower-cased. Someone invited as
+`info@theircompany.se` cannot sign in with a different address — correctly,
+but confusingly. Add the address they actually use.
 
 ### ⚠️ Email sending — the one thing that will bite you
 
