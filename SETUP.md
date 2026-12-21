@@ -192,21 +192,37 @@ leaving at once — a situation the SQL above also covers, without the mailbox.
 
 ---
 
-### ⚠️ Email sending — the one thing that will bite you
+### Email sending — already configured
 
-Supabase's built-in email service is **rate-limited to a handful of messages per
-hour** and is meant for testing only. With 20–40 participants per cohort you will
-hit that limit on your first invite run, and people will silently not receive
-their magic links.
+**This is done.** Custom SMTP has been live since 15 September 2026:
 
-Fix it before launch, under **Project Settings → Authentication → SMTP Settings**:
+| | |
+|---|---|
+| Host | `smtp.gmail.com` |
+| Username | `info@ecommercepark.se` |
+| Authentication | a Google Workspace app password named *Supabase FRI Hub* |
 
-- **Resend** — free tier covers 3,000 emails/month, far more than this needs. Or
-- **Your existing Google Workspace / Microsoft 365 SMTP** for `ecommercepark.se`,
-  which costs nothing extra since you already pay for the mailbox.
+Under **Authentication → Emails → SMTP Settings** in the Supabase dashboard,
+not under Project Settings, where this file used to send people.
 
-Set the sender to `info@ecommercepark.se` so invites come from the organisation
-rather than from a person.
+Why it matters: Supabase's own email service is rate-limited to a handful of
+messages an hour and meant for testing. A cohort's worth of invites would hit
+that on the first run, and the failure is silent — people simply never receive
+a link, and nothing in the hub says so.
+
+**Do not delete the app password** at
+`myaccount.google.com/apppasswords`. It looks like leftover clutter and it is
+the thing sending every sign-in email. Removing it stops logins with no error
+anywhere in the hub; it would look like links had simply stopped arriving.
+
+Limits on this route: 2,000 messages a day, 100 recipients per message. The
+programme sends roughly one message per person per sign-in.
+
+If it ever has to be replaced, Resend's free tier covers 3,000 a month. Its
+SPF record must be **merged** into the existing one, never replace it —
+`ecommercepark.se` publishes `v=spf1 include:_spf.google.com ~all` and runs on
+Google Workspace, so overwriting that line would break all company email, not
+just the hub's.
 
 ---
 
