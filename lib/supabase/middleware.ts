@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { adminSessionIsStale, sessionIsStale } from "@/lib/session";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/privacy", "/terms"];
+const PUBLIC_PATHS = ["/login", "/auth", "/privacy", "/terms", "/robots.txt"];
 
 /**
  * Expiry has to end the session, not merely redirect: a bounce to /login
